@@ -12,7 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** Pantalla temporal hasta que cada feature tenga la suya. Los botones sirven para probar la navegación */
+/** Pantalla temporal hasta que cada feature tenga la suya. Los botones sirven para probar la navegación. */
 @Composable
 fun PlaceholderScreen(
     title: String,
