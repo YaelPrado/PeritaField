@@ -29,7 +29,7 @@ fun MainAppScreen(
     val session by sessionViewModel.state.collectAsStateWithLifecycle()
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val s = session) {
-            SessionState.Loading -> SplashScreen()
+            SessionState.Loading -> android.window.SplashScreen()
             SessionState.LoggedOut -> AuthNavHost()
             is SessionState.LoggedIn -> key(s.user.id) {
                 // key: otro usuario en el mismo teléfono arranca con una pila de navegación nueva.

@@ -1,5 +1,6 @@
 package com.personal.peritafield.core.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
@@ -62,10 +63,11 @@ fun AppNavHost(
     }
 
     val showBottomBar = user.role == UserRole.SUPERVISOR &&
-        (currentRoute == Screen.ReviewCases.route || currentRoute == Screen.Team.route)
+            (currentRoute == Screen.ReviewCases.route || currentRoute == Screen.Team.route)
 
     Scaffold(
         modifier = modifier,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0), // CAMBIO: cada pantalla maneja sus propios insets
         bottomBar = { if (showBottomBar) SupervisorBottomBar(navController, currentRoute) },
     ) { innerPadding ->
         NavHost(

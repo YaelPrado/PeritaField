@@ -24,7 +24,16 @@ object PFColors {
     val Outline = Color(0xFF8A7D70)
     val LoginDark = Color(0xFF14110F)
     val Error = Color(0xFFB3261E)
+
+    // Tonos para chips y avisos (estado del expediente / sincronización)
+    val Success = Color(0xFF1F6B3F);  val SuccessBg = Color(0xFFDDEFE3)
+    val Warning = Color(0xFF8A5200);  val WarningBg = Color(0xFFFBEBCB)
+    val Info = Color(0xFF1F5C99);     val InfoBg = Color(0xFFDCE9F7)
+    val Danger = Color(0xFF9B1C20);   val DangerBg = Color(0xFFF3D9D6)
 }
+
+/** Fuente para folios e identificadores (PF-2026-001, IND-001...). */
+val PFMono = FontFamily.Monospace
 
 private val LightColors = lightColorScheme(
     primary = PFColors.Crimson,

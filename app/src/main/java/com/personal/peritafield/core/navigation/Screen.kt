@@ -28,7 +28,7 @@ sealed class Screen(val route: String) {
     /** No se llama "cases/new" para que no choque con "cases/{caseId}". */
     data object CreateCase : Screen("new-case")
 
-    data object CaseDetail : Screen("cases/{${NavArgs.CASE_ID}}") {
+    data object CaseDetail : Screen("cases/{${androidx.navigation.NavArgs.CASE_ID}}") {
         fun createRoute(caseId: String) = "cases/$caseId"
     }
 
