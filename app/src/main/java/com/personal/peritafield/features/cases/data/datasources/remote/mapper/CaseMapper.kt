@@ -8,7 +8,7 @@ import com.personal.peritafield.features.cases.data.datasources.remote.models.Ca
 import com.personal.peritafield.features.cases.data.datasources.remote.models.CreateCaseRequest
 import com.personal.peritafield.features.cases.domain.entities.CaseStatus
 
-private fun String.toStatus(): CaseStatus = if (equals("CLOSED", ignoreCase = true)) CaseStatus.CLOSED else CaseStatus.OPEN
+private fun String.toStatus(): CaseStatus = CaseStatus.parse(this)
 
 fun CaseEntity.toRequest(sendFolio: Boolean = true) = CreateCaseRequest(
     id = id,

@@ -17,3 +17,6 @@ local.properties
 # Evidencias y claves nunca al repositorio
 *.jks
 *.keystore
+
+# Firebase (credencial del proyecto, no se sube)
+app/google-services.json

@@ -6,7 +6,10 @@ import com.personal.peritafield.features.auth.data.datasources.remote.api.AuthAp
 import com.personal.peritafield.features.auth.data.datasources.remote.mapper.toStoredSession
 import com.personal.peritafield.features.auth.data.datasources.remote.models.LoginRequest
 import com.personal.peritafield.features.auth.data.datasources.remote.models.RegisterRequest
+import com.personal.peritafield.features.auth.data.datasources.remote.mapper.toDomain
+import com.personal.peritafield.features.auth.domain.entities.Enrollment
 import com.personal.peritafield.features.auth.domain.entities.User
+import com.personal.peritafield.features.auth.domain.entities.UserRole
 import com.personal.peritafield.features.auth.domain.repositories.AuthRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -21,13 +24,18 @@ class AuthRepositoryImpl @Inject constructor(
 ) : AuthRepository {
 
     override val currentUser: Flow<User?> =
-        session.session.map { it?.let { s -> User(s.userId, s.name, s.email) } }
+        session.session.map { it?.let { s -> User(s.userId, s.name, s.email, UserRole.parse(s.role), s.teamName.ifBlank { null }) } }
 
     override suspend fun login(email: String, password: String): Result<User> =
         apiCaller.call { api.login(LoginRequest(email, password)) }.persist()
 
-    override suspend fun register(name: String, email: String, password: String): Result<User> =
-        apiCaller.call { api.register(RegisterRequest(name, email, password)) }.persist()
+    override suspend fun register(name: String, email: String, password: String, enrollment: Enrollment): Result<User> {
+        val body = when (enrollment) {
+            is Enrollment.CreateTeam -> RegisterRequest(name, email, password, teamName = enrollment.teamName)
+            is Enrollment.JoinTeam -> RegisterRequest(name, email, password, inviteCode = enrollment.inviteCode)
+        }
+        return apiCaller.call { api.register(body) }.persist()
+    }
 
     override suspend fun logout() {
         // Si no hay red, igual se cierra la sesión local; el token del servidor caducará solo.
@@ -39,6 +47,6 @@ class AuthRepositoryImpl @Inject constructor(
     private suspend fun Result<com.personal.peritafield.features.auth.data.datasources.remote.models.AuthResponse>.persist(): Result<User> =
         mapCatching { response ->
             session.save(response.toStoredSession())
-            User(response.user.id, response.user.name, response.user.email)
+            response.user.toDomain()
         }
 }

@@ -19,9 +19,7 @@ import com.personal.peritafield.core.hardware.microphone.domain.model.SpeechEven
 import com.personal.peritafield.core.hardware.orientation.domain.OrientationRepository
 import com.personal.peritafield.core.hardware.orientation.domain.model.HeadingModel
 import com.personal.peritafield.core.navigation.NavArgs
-import com.personal.peritafield.features.evidences.domain.entities.LocationCheck
 import com.personal.peritafield.features.evidences.domain.entities.NewEvidence
-import com.personal.peritafield.features.evidences.domain.usescases.CheckEvidenceLocationUseCase
 import com.personal.peritafield.features.evidences.domain.usescases.MAX_PHOTOS_PER_EVIDENCE
 import com.personal.peritafield.features.evidences.domain.usescases.SaveEvidenceUseCase
 import com.personal.peritafield.features.sync.domain.usescases.RequestSyncUseCase
@@ -50,8 +48,6 @@ data class CaptureUiState(
     val dictationPartial: String = "",
     val location: HardwareState<LocationModel> = HardwareState.Idle,
     val heading: HardwareState<HeadingModel> = HardwareState.Idle,
-    /** Aviso si se está lejos del lugar del expediente (no bloquea). */
-    val locationCheck: LocationCheck? = null,
     val isCapturingPhoto: Boolean = false,
     val isSaving: Boolean = false,
     val fieldErrors: Map<String, String> = emptyMap(),
@@ -59,6 +55,12 @@ data class CaptureUiState(
     val savedEvidenceId: String? = null,
 ) {
     val canAddPhoto: Boolean get() = photoPaths.size < MAX_PHOTOS_PER_EVIDENCE && !isCapturingPhoto && !isSaving
+    /** Basta con una foto, un audio o una observación (misma regla que el dominio); no mientras se graba. */
+    val canSave: Boolean
+        get() = (photoPaths.isNotEmpty() || audio != null || description.isNotBlank()) && !isRecording && !isSaving
+    /** Hay algo capturado que se perdería al salir. */
+    val hasChanges: Boolean
+        get() = photoPaths.isNotEmpty() || audio != null || isRecording || description.isNotBlank()
 }
 
 /**
@@ -75,7 +77,6 @@ class CaptureEvidenceViewModel @Inject constructor(
     private val recorder: AudioRecorderRepository,
     private val speech: SpeechRepository,
     private val saveEvidence: SaveEvidenceUseCase,
-    private val checkLocation: CheckEvidenceLocationUseCase,
     private val requestSync: RequestSyncUseCase,
     @ApplicationScope private val appScope: CoroutineScope,
 ) : ViewModel() {
@@ -99,10 +100,6 @@ class CaptureEvidenceViewModel @Inject constructor(
             launch {
                 gps.getLocationStream().asHardwareState().onEach { loc ->
                     _state.update { it.copy(location = loc) }
-                    if (loc is HardwareState.Active) {
-                        val check = checkLocation(caseId, loc.data.toGeoPoint())
-                        _state.update { it.copy(locationCheck = check) }
-                    }
                 }.launchIn(this)
             }
             launch {

@@ -16,8 +16,10 @@ data class StoredSession(
     val userId: String,
     val name: String,
     val email: String,
+    val role: String,
     val accessToken: String,
     val refreshToken: String,
+    val teamName: String = "",
 )
 
 /**
@@ -34,8 +36,10 @@ class SessionStorage @Inject constructor(
         val USER_ID = stringPreferencesKey("user_id")
         val NAME = stringPreferencesKey("name")
         val EMAIL = stringPreferencesKey("email")
+        val ROLE = stringPreferencesKey("role")
         val ACCESS = stringPreferencesKey("access_token")
         val REFRESH = stringPreferencesKey("refresh_token")
+        val TEAM_NAME = stringPreferencesKey("team_name")
     }
 
     @Volatile private var cache: StoredSession? = null
@@ -54,8 +58,10 @@ class SessionStorage @Inject constructor(
             it[Keys.USER_ID] = session.userId
             it[Keys.NAME] = session.name
             it[Keys.EMAIL] = session.email
+            it[Keys.ROLE] = session.role
             it[Keys.ACCESS] = session.accessToken
             it[Keys.REFRESH] = session.refreshToken
+            it[Keys.TEAM_NAME] = session.teamName
         }
         cache = session
         loaded = true
@@ -90,8 +96,10 @@ class SessionStorage @Inject constructor(
             userId = id,
             name = this[Keys.NAME].orEmpty(),
             email = this[Keys.EMAIL].orEmpty(),
+            role = this[Keys.ROLE] ?: "EXPERT",
             accessToken = this[Keys.ACCESS] ?: return null,
             refreshToken = this[Keys.REFRESH] ?: return null,
+            teamName = this[Keys.TEAM_NAME].orEmpty(),
         )
     }
 }

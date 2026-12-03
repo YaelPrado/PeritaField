@@ -12,4 +12,7 @@ interface EvidenceRepository {
 
     /** Guarda el indicio en el teléfono (PENDING) en una sola transacción. */
     suspend fun saveEvidence(newEvidence: NewEvidence): Result<Evidence>
+
+    /** Agrega fotos a un indicio que aún no se sincroniza. Misma transacción: o entran todas o ninguna. */
+    suspend fun addPhotos(evidenceId: String, photoPaths: List<String>): Result<Evidence>
 }

@@ -67,4 +67,18 @@ class EvidenceRepositoryImpl @Inject constructor(
         dao.insertWithPhotos(entity, photos)   // una transacción: o queda todo o no queda nada
         dao.observeOne(id, owner).first()!!.toDomain()
     }
+
+    override suspend fun addPhotos(evidenceId: String, photoPaths: List<String>): Result<Evidence> = runCatchingCancellable {
+        val owner = session.currentUserId() ?: throw NotAuthenticatedException()
+        val current = dao.observeOne(evidenceId, owner).first() ?: error("Indicio no encontrado")
+        val start = (current.photos.maxOfOrNull { it.position } ?: -1) + 1
+        val photos = photoPaths.mapIndexed { index, path ->
+            PhotoEntity(
+                id = ids.newId(), evidenceId = evidenceId, localPath = path, remoteUrl = null,
+                mimeType = "image/jpeg", sizeBytes = File(path).length(), sha256 = null, position = start + index,
+            )
+        }
+        dao.insertPhotos(photos)
+        dao.observeOne(evidenceId, owner).first()!!.toDomain()
+    }
 }

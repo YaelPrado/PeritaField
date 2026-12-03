@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class CreateCaseUiState(
+    /** Folio opcional; si se deja vacío se genera uno. */
+    val folio: String = "",
     val title: String = "",
     val description: String = "",
     /** Ubicación del lugar; se captura con el GPS al pedirlo (opcional). */
@@ -41,6 +43,7 @@ class CreateCaseViewModel @Inject constructor(
     private val _state = MutableStateFlow(CreateCaseUiState())
     val state: StateFlow<CreateCaseUiState> = _state.asStateFlow()
 
+    fun onFolioChange(v: String) = _state.update { it.copy(folio = v, fieldErrors = it.fieldErrors - "folio") }
     fun onTitleChange(v: String) = _state.update { it.copy(title = v, fieldErrors = it.fieldErrors - "title") }
     fun onDescriptionChange(v: String) = _state.update { it.copy(description = v, fieldErrors = it.fieldErrors - "description") }
 
@@ -64,7 +67,7 @@ class CreateCaseViewModel @Inject constructor(
         if (s.isSaving) return
         _state.update { it.copy(isSaving = true, error = null, fieldErrors = emptyMap()) }
         viewModelScope.launch {
-            createCase(NewCase(s.title, s.description.ifBlank { null }, s.location))
+            createCase(NewCase(s.folio.ifBlank { null }, s.title, s.description.ifBlank { null }, s.location))
                 .onSuccess { case ->
                     requestSync()
                     _state.update { it.copy(isSaving = false, createdCaseId = case.id) }

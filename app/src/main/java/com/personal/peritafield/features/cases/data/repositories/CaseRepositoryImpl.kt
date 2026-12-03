@@ -63,8 +63,12 @@ class CaseRepositoryImpl @Inject constructor(
         val owner = ownerId
         val now = clock.millis()
         val id = ids.newId()
+        val folio = newCase.folio
+        if (folio != null && dao.countFolio(owner, folio, "") > 0) {
+            throw ValidationException("folio", "Ya tienes un expediente con ese folio.")
+        }
         val entity = CaseEntity(
-            id = id, ownerId = owner, folio = localFolio(owner, now),
+            id = id, ownerId = owner, folio = folio ?: localFolio(owner, now),
             title = newCase.title, description = newCase.description,
             status = CaseStatus.OPEN, openedAt = now, closedAt = null,
             latitude = newCase.location?.latitude, longitude = newCase.location?.longitude,

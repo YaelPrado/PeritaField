@@ -3,6 +3,7 @@ package com.personal.peritafield.core.permissions
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.content.ContextCompat
 
 /**
@@ -22,6 +23,12 @@ enum class AppPermission(val requested: List<String>, val required: List<String>
     Location(
         requested = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
         required = listOf(Manifest.permission.ACCESS_FINE_LOCATION),
+    ),
+
+    // Solo Android 13+ pide permiso para notificar; antes siempre está concedido. No es obligatorio para usar la app.
+    Notifications(
+        requested = if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList(),
+        required = if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList(),
     );
 
     fun isGranted(context: Context): Boolean =

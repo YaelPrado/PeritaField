@@ -13,6 +13,10 @@ import kotlinx.coroutines.flow.first
 
 const val TITLE_MAX = 150
 const val DESCRIPTION_MAX = 5000
+const val FOLIO_MAX = 30
+
+/** Mismo formato que acepta la API: letras, números y . _ / - */
+private val FOLIO_REGEX = Regex("^[A-Za-z0-9._/-]{1,$FOLIO_MAX}$")
 
 class ObserveCasesUseCase @Inject constructor(private val repository: CaseRepository) {
     operator fun invoke(filter: CaseFilter = CaseFilter()): Flow<List<Case>> = repository.observeCases(filter)
@@ -26,6 +30,10 @@ class CreateCaseUseCase @Inject constructor(private val repository: CaseReposito
     suspend operator fun invoke(newCase: NewCase): Result<Case> {
         val title = newCase.title.trim()
         val description = newCase.description?.trim()?.takeIf { it.isNotEmpty() }
+        val folio = newCase.folio?.trim()?.takeIf { it.isNotEmpty() }
+        if (folio != null && !FOLIO_REGEX.matches(folio)) {
+            return Result.failure(ValidationException("folio", "El folio solo admite letras, números y . _ / - (máximo $FOLIO_MAX)."))
+        }
         if (title.isEmpty()) return Result.failure(ValidationException("title", "Escribe un título para el expediente."))
         if (title.length > TITLE_MAX) {
             return Result.failure(ValidationException("title", "El título admite máximo $TITLE_MAX caracteres."))
@@ -33,7 +41,7 @@ class CreateCaseUseCase @Inject constructor(private val repository: CaseReposito
         if (description != null && description.length > DESCRIPTION_MAX) {
             return Result.failure(ValidationException("description", "La descripción admite máximo $DESCRIPTION_MAX caracteres."))
         }
-        return repository.createCase(newCase.copy(title = title, description = description))
+        return repository.createCase(newCase.copy(folio = folio, title = title, description = description))
     }
 }
 

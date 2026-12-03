@@ -33,9 +33,13 @@ class ApiCaller @Inject constructor(private val json: Json) {
         val detail = runCatching {
             response()?.errorBody()?.string()?.let { json.decodeFromString<ApiErrorBody>(it).error }
         }.getOrNull()
+        val code = detail?.code ?: "HTTP_${code()}"
         return ApiException(
-            code = detail?.code ?: "HTTP_${code()}",
-            message = detail?.message?.takeIf { it.isNotBlank() } ?: "El servidor respondió con un error (${code()}).",
+            code = code,
+            // Texto en español de la guía de pantallas; si el código no está en la tabla, el mensaje del servidor.
+            message = ApiMessages.forCode(code)
+                ?: detail?.message?.takeIf { it.isNotBlank() }
+                ?: "El servidor respondió con un error (${code()}).",
             httpStatus = code(),
         )
     }
