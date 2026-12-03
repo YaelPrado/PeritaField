@@ -17,19 +17,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.personal.peritafield.ui.theme.PFColors
 
+/** Tonos de chips y avisos. Los colores viven aquí para que el componente no dependa del tema. */
 enum class PFTone(val fg: Color, val bg: Color) {
-    Success(PFColors.Success, PFColors.SuccessBg),
-    Warning(PFColors.Warning, PFColors.WarningBg),
-    Info(PFColors.Info, PFColors.InfoBg),
-    Danger(PFColors.Danger, PFColors.DangerBg),
-    Neutral(PFColors.InkMuted, PFColors.SurfaceMuted),
+    Success(Color(0xFF1F6B3F), Color(0xFFDDEFE3)),
+    Warning(Color(0xFF8A5200), Color(0xFFFBEBCB)),
+    Info(Color(0xFF1F5C99), Color(0xFFDCE9F7)),
+    Danger(Color(0xFF9B1C20), Color(0xFFF3D9D6)),
+    Neutral(Color(0xFF5A4F46), Color(0xFFEDE4D3)),
 }
 
 /** Etiqueta redondeada: "Abierto", "Sincronizado", "Error"... */
 @Composable
-fun PFChip(text: String, tone: PFTone, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun PFChip(
+    text: String,
+    tone: PFTone,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+) {
     Row(
         modifier = modifier
             .background(tone.bg, RoundedCornerShape(50))
@@ -40,6 +45,11 @@ fun PFChip(text: String, tone: PFTone, modifier: Modifier = Modifier, icon: Imag
             Icon(icon, contentDescription = null, tint = tone.fg, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(4.dp))
         }
-        Text(text, color = tone.fg, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+        Text(
+            text = text,
+            color = tone.fg,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }

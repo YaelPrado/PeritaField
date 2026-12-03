@@ -27,11 +27,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.personal.peritafield.ui.theme.PFMono
 
 /** Barra superior: flecha atrás, título centrado y un espacio a la derecha (p. ej. el folio). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,14 +43,24 @@ fun PFTopBar(
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     CenterAlignedTopAppBar(
-        title = { Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
         navigationIcon = {
             if (onBack != null) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás") }
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
+                }
             }
         },
         actions = trailing,
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+        ),
         modifier = modifier,
     )
 }
@@ -65,11 +75,15 @@ fun PFCard(
     val shape = RoundedCornerShape(12.dp)
     val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
-    val inner: @Composable ColumnScope.() -> Unit = {
-        Column(Modifier.padding(12.dp), content = content)
+    if (onClick != null) {
+        Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors, border = border) {
+            Column(Modifier.padding(12.dp), content = content)
+        }
+    } else {
+        Card(modifier = modifier, shape = shape, colors = colors, border = border) {
+            Column(Modifier.padding(12.dp), content = content)
+        }
     }
-    if (onClick != null) Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors, border = border, content = inner)
-    else Card(modifier = modifier, shape = shape, colors = colors, border = border, content = inner)
 }
 
 /** Folio / identificadores: monoespaciada y en rojo. */
@@ -78,7 +92,7 @@ fun FolioText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         modifier = modifier,
-        fontFamily = PFMono,
+        fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         color = MaterialTheme.colorScheme.primary,
@@ -99,23 +113,45 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 
 /** Cuadro de conteo del panel de inicio: icono, número grande y etiqueta. */
 @Composable
-fun StatTile(value: Int, label: String, icon: ImageVector, modifier: Modifier = Modifier) {
+fun StatTile(
+    value: Int,
+    label: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+) {
     PFCard(modifier = modifier) {
-        Column(Modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Column(
+            modifier = Modifier.padding(vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
             Text(
-                "%02d".format(value),
+                text = "%02d".format(value),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
 
 /** Aviso en caja de color ("2 elementos sin sincronizar"). */
 @Composable
-fun PFNotice(text: String, tone: PFTone, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun PFNotice(
+    text: String,
+    tone: PFTone,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+) {
     Row(
         modifier = modifier
             .background(tone.bg, RoundedCornerShape(8.dp))
@@ -127,6 +163,6 @@ fun PFNotice(text: String, tone: PFTone, modifier: Modifier = Modifier, icon: Im
             Icon(icon, contentDescription = null, tint = tone.fg, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = tone.fg, style = MaterialTheme.typography.bodySmall)
+        Text(text = text, color = tone.fg, style = MaterialTheme.typography.bodySmall)
     }
 }
